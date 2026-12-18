@@ -1,6 +1,10 @@
 import type { MenuAction } from "@react-native-menu/menu";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
+import {
+  watchesPullRequest,
+  withPrActivitySnooze,
+  type SnoozePreset,
+} from "@t3tools/client-runtime/state/thread-settled";
 import {
   areAllVisibleThreadsSelected,
   beginThreadSelectionDelete,
@@ -69,6 +73,7 @@ export interface BulkThreadListHandlers {
 export interface ThreadListSelectionEnvironments {
   readonly settlementEnvironmentIds: ReadonlySet<EnvironmentId>;
   readonly snoozeEnvironmentIds: ReadonlySet<EnvironmentId>;
+  readonly prActivitySnoozeEnvironmentIds: ReadonlySet<EnvironmentId>;
   readonly pinningEnvironmentIds: ReadonlySet<EnvironmentId>;
   readonly titleRegenerationEnvironmentIds: ReadonlySet<EnvironmentId>;
   readonly snoozePresetsByEnvironmentId: ReadonlyMap<
@@ -196,14 +201,21 @@ export function useThreadListSelection(input: {
     snoozeEnvironmentId === undefined
       ? undefined
       : input.listEnvironments.snoozePresetsByEnvironmentId.get(snoozeEnvironmentId);
-  const snoozePresets =
+  const snoozePresets = withPrActivitySnooze(
     snoozeEnvironmentId === undefined
       ? EMPTY_PRESETS
       : (input.resolvedSnoozePresets.get(snoozeEnvironmentId) ??
-        resolveThreadListSnoozePresets(
-          { secondary: "snooze", now: input.now, presets: snoozePresetSettings },
-          m,
-        ));
+          resolveThreadListSnoozePresets(
+            { secondary: "snooze", now: input.now, presets: snoozePresetSettings },
+            m,
+          )),
+    plan.snooze.every(
+      (thread) =>
+        input.listEnvironments.prActivitySnoozeEnvironmentIds.has(thread.environmentId) &&
+        watchesPullRequest(thread),
+    ),
+    m,
+  );
 
   const handleSettle = () => {
     if (deleting || plan.settle.length === 0) return;

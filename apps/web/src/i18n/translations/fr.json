@@ -3722,6 +3722,7 @@
   "983f531acc51c3c2": "Pourquoi cette question ?",
   "2f74dfe54d8347e3": "L’accès complet ignore les approbations, mais une règle « ask » dans les paramètres de l’agent correspond à cette action ; il demande donc quand même. Supprimez ou restreignez cette règle pour ne plus voir ces demandes.",
   "ec72bcb7a2beb08b": "L’accès complet ignore les approbations, mais l’agent s’arrête quand même pour quelques contrôles de sécurité qui lui sont propres et qu’aucun paramètre ne peut ignorer, comme une suppression dont il ne peut pas vérifier le chemin. T3 Code ne peut pas les désactiver ; vérifiez donc la demande et approuvez-la si elle correspond à ce que vous attendez.",
+  "f26a3ccd8f087dc5": "Jusqu’à la prochaine activité sur la PR",
   "1c7d050a23500052": [
     [
       "count",
@@ -3772,6 +3773,7 @@
   "e1196451c6b504c9": "Demain",
   "504971142f6036b6": "La semaine prochaine",
   "cba52a6b34d8905d": "Indéfiniment",
+  "8e6af87ae3aeee82": "Activité sur la PR",
   "2f6c81d757321d23": "maintenant",
   "8d962e28492f3fd6": [["minutes"], " min"],
   "410d2dafa1c24692": [["hours"], " h"],
@@ -10999,6 +11001,7 @@
   ],
   "92347683e33e9f02": "Rediriger vers cette machine, pour toute app ici",
   "3c7763243445b28d": "Arrêter le serveur",
+  "9bb971121cb1ece6": "En pause jusqu’à la prochaine activité sur la PR",
   "98221e86b713e652": "Vérification…",
   "82bae19370780d87": "Vérifier à nouveau",
   "16a8dea865f34121": "Projet de destination",

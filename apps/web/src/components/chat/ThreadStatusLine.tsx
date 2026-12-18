@@ -1,3 +1,4 @@
+import { PR_ACTIVITY_SNOOZE_UNTIL } from "@t3tools/contracts/settings";
 import { isIndefiniteSnooze, snoozeWakeLabel } from "@t3tools/client-runtime/state/thread-settled";
 import { useGT, useMessages } from "gt-react";
 import { AlarmClockIcon, CheckCircle2Icon } from "lucide-react";
@@ -52,9 +53,11 @@ export function SnoozedThreadStatusLine(props: {
     <ThreadStatusLine
       icon={<AlarmClockIcon />}
       label={
-        snoozeWake
-          ? gt`Snoozed, ${{ remaining: snoozeWake }} left`
-          : gt({ context: "thread status" })`Snoozed`
+        props.snoozedUntil === PR_ACTIVITY_SNOOZE_UNTIL
+          ? gt`Snoozed until PR activity`
+          : snoozeWake
+            ? gt`Snoozed, ${{ remaining: snoozeWake }} left`
+            : gt({ context: "thread status" })`Snoozed`
       }
       clockMinute={nowMinute}
       actionLabel={props.isUnsnoozing ? gt`Waking...` : gt`Wake now`}

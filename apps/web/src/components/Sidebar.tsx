@@ -3043,7 +3043,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       const snoozePresets = resolveSnoozePresets(
         menuOpenedAt,
         timestampFormat,
-        selectedThreads[0]!.environmentId,
+        selectedThreads,
         messages,
       );
       const groups = joinableGroups(selectedThreads);
@@ -3364,12 +3364,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const isSettled = settledThreadKeysRef.current.has(threadKey);
         const isSnoozed = snoozedThreadKeysRef.current.has(threadKey);
         const isPinned = thread.pinnedAt != null;
-        const snoozePresets = resolveSnoozePresets(
-          new Date(),
-          timestampFormat,
-          thread.environmentId,
-          messages,
-        );
+        const snoozePresets = resolveSnoozePresets(new Date(), timestampFormat, [thread], messages);
         // The menu item the user reads decides the action, also when the pop-out closes meanwhile.
         const wasPoppedOut = isThreadPoppedOut(threadRef);
         const clicked = await settlePromise(() =>

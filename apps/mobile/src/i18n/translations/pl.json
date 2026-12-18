@@ -8935,6 +8935,7 @@
   "983f531acc51c3c2": "Dlaczego pojawiło się to pytanie?",
   "2f74dfe54d8347e3": "Pełny dostęp pomija zatwierdzenia, ale reguła pytania we własnych ustawieniach agenta pasuje do tej akcji, więc nadal pyta. Usuń lub zawęź tę regułę, aby zatrzymać te monity.",
   "ec72bcb7a2beb08b": "Pełny dostęp pomija zatwierdzenia, ale agent nadal zatrzymuje się na kilka własnych sprawdzeń bezpieczeństwa, których żadne ustawienie nie może pominąć, np. usunięcie, którego ścieżki nie może zweryfikować. T3 Code nie może ich wyłączyć, więc sprawdź żądanie i zatwierdź je, jeśli tego oczekujesz.",
+  "f26a3ccd8f087dc5": "Do następnej aktywności w PR",
   "1c7d050a23500052": [
     [
       "count",
@@ -8990,6 +8991,7 @@
   "b5943dd2cffc2eaa": "Dziś wieczorem",
   "504971142f6036b6": "W przyszłym tygodniu",
   "cba52a6b34d8905d": "Bezterminowo",
+  "8e6af87ae3aeee82": "Aktywność w PR",
   "2f6c81d757321d23": "teraz",
   "8d962e28492f3fd6": [["minutes"], " min"],
   "410d2dafa1c24692": [["hours"], " godz."],
@@ -13901,6 +13903,7 @@
   ],
   "4ae5ac137a95b084": "Nie udało się zaktualizować celu",
   "8464aaadfb90bbfd": "Zatrzymaj pracę w tle",
+  "9bb971121cb1ece6": "Odłożono do następnej aktywności w PR",
   "21e816caa15266ba": "Uśpione",
   "c92b6506debbe40f": ["Uśpione, pozostało ", ["time"]],
   "26eefc67379c4b39": "Dokończone",

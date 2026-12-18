@@ -40,7 +40,12 @@ import {
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { canMarkThreadUnread } from "@t3tools/client-runtime/state/thread-selection";
-import { canSnooze, type SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
+import {
+  canSnooze,
+  watchesPullRequest,
+  withPrActivitySnooze,
+  type SnoozePreset,
+} from "@t3tools/client-runtime/state/thread-settled";
 import { shouldRecedeThreadListRow } from "@t3tools/client-runtime/state/thread-status";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import type { MenuAction } from "@react-native-menu/menu";
@@ -1342,6 +1347,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly onSetThreadAutoSettle: (thread: EnvironmentThreadShell, enabled: boolean) => void;
   readonly settlementSupported: boolean;
   readonly snoozeSupported: boolean;
+  readonly prActivitySnoozeSupported?: boolean;
   readonly snoozePresets: ReadonlyArray<SnoozePresetSetting> | undefined;
   readonly pinningSupported: boolean;
   readonly autoSettleOptOutSupported: boolean;
@@ -1615,7 +1621,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     snoozable: canSnooze(thread, { now: snoozeGateNow }),
     snoozed: snoozedRow,
   });
-  const snoozePresets =
+  const snoozePresets = withPrActivitySnooze(
     swipeActions.secondary === "snooze" && props.snoozePresetMinute && props.resolvedSnoozePresets
       ? props.resolvedSnoozePresets
       : resolveThreadListSnoozePresets(
@@ -1625,7 +1631,10 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             presets: props.snoozePresets,
           },
           m,
-        );
+        ),
+    props.prActivitySnoozeSupported === true && watchesPullRequest(thread),
+    m,
+  );
   const snoozePresetActions = useMemo(
     () => [
       ...snoozePresets.map((preset) => ({

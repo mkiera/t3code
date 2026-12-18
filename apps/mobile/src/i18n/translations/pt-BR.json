@@ -8177,6 +8177,7 @@
   "983f531acc51c3c2": "Por que estou recebendo esta pergunta?",
   "2f74dfe54d8347e3": "O acesso total ignora as aprovações, mas uma regra de pergunta nas configurações do próprio agente corresponde a esta ação, então ele ainda pergunta. Remova ou restrinja essa regra para parar esses pedidos.",
   "ec72bcb7a2beb08b": "O acesso total ignora as aprovações, mas o agente ainda para em algumas verificações de segurança próprias que nenhuma configuração ignora, como uma exclusão cujo caminho ele não consegue verificar. O T3 Code não consegue desativá-las, então confira a solicitação e aprove se for o que você espera.",
+  "f26a3ccd8f087dc5": "Até haver atividade no PR",
   "1c7d050a23500052": [
     [
       "count",
@@ -8226,6 +8227,7 @@
   "b5943dd2cffc2eaa": "Hoje à noite",
   "504971142f6036b6": "Na próxima semana",
   "cba52a6b34d8905d": "Indefinidamente",
+  "8e6af87ae3aeee82": "Atividade no PR",
   "2f6c81d757321d23": "agora",
   "8d962e28492f3fd6": [["minutes"], " min"],
   "410d2dafa1c24692": [["hours"], "h"],
@@ -12858,6 +12860,7 @@
   ],
   "4ae5ac137a95b084": "Não foi possível atualizar a meta",
   "8464aaadfb90bbfd": "Parar trabalho em segundo plano",
+  "9bb971121cb1ece6": "Adiado até haver atividade no PR",
   "21e816caa15266ba": "Adiada",
   "c92b6506debbe40f": ["Adiada, faltam ", ["time"]],
   "26eefc67379c4b39": "Concluída",

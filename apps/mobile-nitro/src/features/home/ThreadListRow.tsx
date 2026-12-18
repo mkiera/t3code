@@ -41,7 +41,11 @@ import {
   type ThreadRowProviderInstance,
 } from "@t3tools/client-runtime/state/thread-provider-instance";
 import type { EnvironmentThreadSearchMatch } from "@t3tools/client-runtime/state/thread-search";
-import { canSnooze } from "@t3tools/client-runtime/state/thread-settled";
+import {
+  canSnooze,
+  watchesPullRequest,
+  withPrActivitySnooze,
+} from "@t3tools/client-runtime/state/thread-settled";
 import { shouldRecedeThreadListRow } from "@t3tools/client-runtime/state/thread-status";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import {
@@ -373,6 +377,7 @@ export interface ThreadRowContext {
   readonly providerInstance: ThreadRowProviderInstance | null;
   readonly settlementSupported: boolean;
   readonly snoozeSupported: boolean;
+  readonly prActivitySnoozeSupported: boolean;
   readonly snoozePresets: ReadonlyArray<SnoozePresetSetting> | undefined;
   readonly pinningSupported: boolean;
   readonly autoSettleOptOutSupported: boolean;
@@ -440,12 +445,17 @@ function rowSnoozeMenu(
   minute: string,
   settings: ReadonlyArray<SnoozePresetSetting> | undefined,
   resolve: MessageResolver,
+  prActivity: boolean,
 ) {
   const key = settings ?? defaultSnoozePresets;
   const cached = snoozePresetsBySettings.get(key);
-  if (cached?.minute === minute && cached.resolve === resolve) return cached;
-  const presets = resolveThreadListSnoozePresets(
-    { secondary: "snooze", now: minute, presets: settings },
+  if (!prActivity && cached?.minute === minute && cached.resolve === resolve) return cached;
+  const presets = withPrActivitySnooze(
+    resolveThreadListSnoozePresets(
+      { secondary: "snooze", now: minute, presets: settings },
+      resolve,
+    ),
+    prActivity,
     resolve,
   );
   const entries: MenuEntry[] = presets.map((preset) => ({
@@ -458,7 +468,7 @@ function rowSnoozeMenu(
     title: resolve(msg({ context: "custom snooze time" })`Custom…`),
   });
   const result = { minute, resolve, presets, entries };
-  snoozePresetsBySettings.set(key, result);
+  if (!prActivity) snoozePresetsBySettings.set(key, result);
   return result;
 }
 
@@ -1301,7 +1311,12 @@ function ThreadListRowView(props: ThreadRowData) {
     snoozeGateNow: string,
   ) =>
     swipeActions.secondary === "snooze"
-      ? rowSnoozeMenu(item.snoozePresetMinute ?? snoozeGateNow, context.snoozePresets, m)
+      ? rowSnoozeMenu(
+          item.snoozePresetMinute ?? snoozeGateNow,
+          context.snoozePresets,
+          m,
+          context.prActivitySnoozeSupported && watchesPullRequest(thread),
+        )
       : null;
 
   const outline = item.item.outline;

@@ -154,6 +154,8 @@ export const DEFAULT_SNOOZE_PRESETS: ReadonlyArray<SnoozePresetSetting> = [
 ];
 /** A wake so far out it never comes; the thread stays snoozed until woken by hand. */
 export const INDEFINITE_SNOOZE_UNTIL = "9999-12-31T23:59:59.000Z";
+// Keep event-based snoozes in the indefinite range so older clients also hide them.
+export const PR_ACTIVITY_SNOOZE_UNTIL = "9999-12-31T23:59:59.001Z";
 
 export const MIN_GLASS_OPACITY = 40;
 export const MAX_GLASS_OPACITY = 100;

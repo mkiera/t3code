@@ -1,4 +1,8 @@
 import {
+  watchesPullRequest,
+  withPrActivitySnooze,
+} from "@t3tools/client-runtime/state/thread-settled";
+import {
   resolveThreadListSnoozeMenuSelection,
   resolveThreadListSnoozePresets,
 } from "@t3tools/client-runtime/state/thread-list";
@@ -28,6 +32,7 @@ export function ThreadListSelectionBar(props: {
   readonly allVisibleSelected: boolean;
   readonly busy?: boolean;
   readonly now: string;
+  readonly prActivitySnoozeSupported: boolean;
   readonly snoozePresetSettings: ReadonlyArray<SnoozePresetSetting> | undefined;
   readonly onCancel: () => void;
   readonly onToggleSelectAll: () => void;
@@ -104,13 +109,16 @@ export function ThreadListSelectionBar(props: {
     ? m(msg`Delete (${{ count: plan.delete.length }})`)
     : m(msg({ context: "verb, thread action" })`Delete`);
 
-  const displayedSnoozePresets =
+  const displayedSnoozePresets = withPrActivitySnooze(
     plan.snooze.length > 0
       ? resolveThreadListSnoozePresets(
           { secondary: "snooze", now: props.now, presets: props.snoozePresetSettings },
           m,
         )
-      : [];
+      : [],
+    props.prActivitySnoozeSupported && plan.snooze.every(watchesPullRequest),
+    m,
+  );
   const snoozeMenuItems: MenuItem[] = [
     ...displayedSnoozePresets.map((preset) => ({
       id: `snooze:${preset.id}`,

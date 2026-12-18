@@ -30,6 +30,7 @@ interface ListEnvironment {
   readonly providers: ReadonlyArray<ThreadListProvider>;
   readonly machineKind: EnvironmentMachineKind;
   readonly threadAutoSettleOptOut: boolean;
+  readonly prActivitySnooze: boolean;
   readonly snoozePresets: ServerConfig["settings"]["snoozePresets"];
 }
 
@@ -118,6 +119,7 @@ function selectEnvironment(
     providers,
     machineKind,
     threadAutoSettleOptOut,
+    prActivitySnooze: config.environment.capabilities.threadSnoozeOnPrActivity === true,
     snoozePresets,
   };
 }
@@ -127,6 +129,7 @@ interface ThreadListEnvironments {
   readonly machineByEnvironmentId: Map<EnvironmentId, EnvironmentMachineKind>;
   readonly settlementEnvironmentIds: Set<EnvironmentId>;
   readonly snoozeEnvironmentIds: Set<EnvironmentId>;
+  readonly prActivitySnoozeEnvironmentIds: Set<EnvironmentId>;
   readonly pinningEnvironmentIds: Set<EnvironmentId>;
   readonly autoSettleOptOutEnvironmentIds: Set<EnvironmentId>;
   readonly pinReorderEnvironmentIds: Set<EnvironmentId>;
@@ -143,6 +146,7 @@ function collectEnvironments(
   const nextMachineByEnvironmentId = new Map<EnvironmentId, EnvironmentMachineKind>();
   // Every protocol-2 server supports these thread actions; they only wait for its config.
   const nextLoadedEnvironmentIds = new Set<EnvironmentId>();
+  const nextPrActivitySnoozeEnvironmentIds = new Set<EnvironmentId>();
   const nextAutoSettleOptOutEnvironmentIds = new Set<EnvironmentId>();
   const nextReorderableEnvironmentIds = new Set<EnvironmentId>();
   const nextSnoozePresetsByEnvironmentId = new Map<
@@ -151,12 +155,20 @@ function collectEnvironments(
   >();
   for (const [
     id,
-    { providers, machineKind, threadAutoSettleOptOut, isConnected, snoozePresets },
+    {
+      providers,
+      machineKind,
+      threadAutoSettleOptOut,
+      isConnected,
+      snoozePresets,
+      prActivitySnooze,
+    },
   ] of environments) {
     nextProvidersByEnvironmentId.set(id, providers);
     nextSnoozePresetsByEnvironmentId.set(id, snoozePresets);
     nextMachineByEnvironmentId.set(id, machineKind);
     nextLoadedEnvironmentIds.add(id);
+    if (prActivitySnooze) nextPrActivitySnoozeEnvironmentIds.add(id);
     if (threadAutoSettleOptOut) nextAutoSettleOptOutEnvironmentIds.add(id);
     if (isConnected) nextReorderableEnvironmentIds.add(id);
   }
@@ -173,6 +185,10 @@ function collectEnvironments(
     previous !== undefined && sameSet(previous.settlementEnvironmentIds, nextLoadedEnvironmentIds)
       ? previous.settlementEnvironmentIds
       : nextLoadedEnvironmentIds;
+  const prActivitySnoozeEnvironmentIds =
+    previous && sameSet(previous.prActivitySnoozeEnvironmentIds, nextPrActivitySnoozeEnvironmentIds)
+      ? previous.prActivitySnoozeEnvironmentIds
+      : nextPrActivitySnoozeEnvironmentIds;
   const autoSettleOptOutEnvironmentIds =
     previous !== undefined &&
     sameSet(previous.autoSettleOptOutEnvironmentIds, nextAutoSettleOptOutEnvironmentIds)
@@ -193,6 +209,7 @@ function collectEnvironments(
     providersByEnvironmentId === previous.providersByEnvironmentId &&
     machineByEnvironmentId === previous.machineByEnvironmentId &&
     loadedEnvironmentIds === previous.settlementEnvironmentIds &&
+    prActivitySnoozeEnvironmentIds === previous.prActivitySnoozeEnvironmentIds &&
     autoSettleOptOutEnvironmentIds === previous.autoSettleOptOutEnvironmentIds &&
     reorderableEnvironmentIds === previous.pinReorderEnvironmentIds &&
     snoozePresetsByEnvironmentId === previous.snoozePresetsByEnvironmentId
@@ -204,6 +221,7 @@ function collectEnvironments(
     machineByEnvironmentId,
     settlementEnvironmentIds: loadedEnvironmentIds,
     snoozeEnvironmentIds: loadedEnvironmentIds,
+    prActivitySnoozeEnvironmentIds,
     pinningEnvironmentIds: loadedEnvironmentIds,
     autoSettleOptOutEnvironmentIds,
     pinReorderEnvironmentIds: reorderableEnvironmentIds,
@@ -233,6 +251,7 @@ export function createThreadListEnvironmentsAtom(
         prior.machineKind === selected.machineKind &&
         prior.isConnected === selected.isConnected &&
         prior.snoozePresets === selected.snoozePresets &&
+        prior.prActivitySnooze === selected.prActivitySnooze &&
         prior.threadAutoSettleOptOut === selected.threadAutoSettleOptOut;
       next.set(id, selected);
       if (!unchanged) changed = true;

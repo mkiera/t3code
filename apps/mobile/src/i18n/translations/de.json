@@ -8195,6 +8195,7 @@
   "983f531acc51c3c2": "Warum werde ich das gefragt?",
   "2f74dfe54d8347e3": "Vollzugriff überspringt Genehmigungen, aber eine Nachfrageregel in den Einstellungen des Agenten trifft auf diese Aktion zu, daher fragt er trotzdem. Entferne diese Regel oder schränke sie ein, um diese Nachfragen zu beenden.",
   "ec72bcb7a2beb08b": "Vollzugriff überspringt Genehmigungen, aber der Agent hält trotzdem für einige eigene Sicherheitsprüfungen an, die keine Einstellung überspringen kann, etwa beim Löschen eines Pfads, den er nicht prüfen kann. T3 Code kann diese nicht abschalten. Prüfe also die Anfrage und genehmige sie, wenn sie deinen Erwartungen entspricht.",
+  "f26a3ccd8f087dc5": "Bis zur nächsten PR-Aktivität",
   "1c7d050a23500052": [
     [
       "count",
@@ -8244,6 +8245,7 @@
   "b5943dd2cffc2eaa": "Heute Abend",
   "504971142f6036b6": "Nächste Woche",
   "cba52a6b34d8905d": "Unbegrenzt",
+  "8e6af87ae3aeee82": "PR-Aktivität",
   "2f6c81d757321d23": "jetzt",
   "8d962e28492f3fd6": [["minutes"], " Min."],
   "410d2dafa1c24692": [["hours"], " Std."],
@@ -12907,6 +12909,7 @@
   ],
   "4ae5ac137a95b084": "Ziel konnte nicht aktualisiert werden",
   "8464aaadfb90bbfd": "Hintergrundarbeit stoppen",
+  "9bb971121cb1ece6": "Bis zur nächsten PR-Aktivität zurückgestellt",
   "21e816caa15266ba": "Zurückgestellt",
   "c92b6506debbe40f": ["Zurückgestellt, noch ", ["time"]],
   "26eefc67379c4b39": "Erledigt",

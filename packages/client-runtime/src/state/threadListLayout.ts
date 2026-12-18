@@ -44,6 +44,8 @@ import type { ThreadListProvider } from "./threadListEnvironments.ts";
 import { filterSearchableThreads, threadSearchMatchKey } from "./threadSearch.ts";
 import {
   canSnooze,
+  watchesPullRequest,
+  withPrActivitySnooze,
   effectiveSnoozed,
   hasQueuedTurnStart,
   pickSnoozePreset,
@@ -176,8 +178,18 @@ export function threadTitleActions(thread: EnvironmentThreadShell, now: string) 
   } as const;
 }
 
-export function threadTitleSnoozes(now: Date, presets: readonly SnoozePresetSetting[], resolve: M) {
-  const shown = resolveSnoozePresets(now, { presets }, resolve);
+export function threadTitleSnoozes(
+  now: Date,
+  presets: readonly SnoozePresetSetting[],
+  resolve: M,
+  thread: Pick<EnvironmentThreadShell, "pullRequests">,
+  prActivitySupported: boolean,
+) {
+  const shown = withPrActivitySnooze(
+    resolveSnoozePresets(now, { presets }, resolve),
+    prActivitySupported && watchesPullRequest(thread),
+    resolve,
+  );
   return shown.map(({ id, label, whenLabel }) => ({
     id,
     title: label,

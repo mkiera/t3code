@@ -3,6 +3,7 @@ import * as DateTime from "effect/DateTime";
 import {
   DEFAULT_SNOOZE_PRESETS,
   INDEFINITE_SNOOZE_UNTIL,
+  PR_ACTIVITY_SNOOZE_UNTIL,
   type SnoozePresetSetting,
 } from "@t3tools/contracts/settings";
 
@@ -222,6 +223,27 @@ export interface SnoozePreset {
   readonly label: string;
   readonly whenLabel: string;
   readonly snoozedUntil: string;
+}
+
+export function watchesPullRequest(thread: Pick<EnvironmentThreadShell, "pullRequests">) {
+  return thread.pullRequests.some((link) => link.watch !== undefined);
+}
+
+export function withPrActivitySnooze(
+  presets: readonly SnoozePreset[],
+  available: boolean,
+  resolve: M,
+): readonly SnoozePreset[] {
+  if (!available || presets.length === 0) return presets;
+  return [
+    ...presets,
+    {
+      id: "pr-activity",
+      label: resolve(msg("Until PR activity")),
+      whenLabel: "",
+      snoozedUntil: PR_ACTIVITY_SNOOZE_UNTIL,
+    },
+  ];
 }
 
 export interface SnoozePresetOptions {
@@ -452,6 +474,7 @@ export function snoozeWakeLabel(
   options: { readonly now: string },
   resolve: M = mSource,
 ): string {
+  if (snoozedUntil === PR_ACTIVITY_SNOOZE_UNTIL) return resolve(msg("PR activity"));
   if (isIndefiniteSnooze(snoozedUntil)) return "∞";
   const wakeMs = Date.parse(snoozedUntil);
   const nowMs = Date.parse(options.now);

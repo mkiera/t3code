@@ -3612,6 +3612,7 @@
   "983f531acc51c3c2": "Why am I being asked this?",
   "2f74dfe54d8347e3": "Full access skips approvals, but an ask rule in the agent's own settings matches this action, so it still asks. Remove or narrow that rule to stop these prompts.",
   "ec72bcb7a2beb08b": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T3 Code can't turn these off, so check the request and approve it if it's what you expect.",
+  "f26a3ccd8f087dc5": "Until PR activity",
   "1c7d050a23500052": [
     [
       "count",
@@ -3662,6 +3663,7 @@
   "e1196451c6b504c9": "Tomorrow",
   "504971142f6036b6": "Next week",
   "cba52a6b34d8905d": "Indefinitely",
+  "8e6af87ae3aeee82": "PR activity",
   "2f6c81d757321d23": "now",
   "8d962e28492f3fd6": [["minutes"], "m"],
   "410d2dafa1c24692": [["hours"], "h"],
@@ -10761,6 +10763,7 @@
   ],
   "92347683e33e9f02": "Forward to this machine, for any app here",
   "3c7763243445b28d": "Stop server",
+  "9bb971121cb1ece6": "Snoozed until PR activity",
   "98221e86b713e652": "Checking…",
   "82bae19370780d87": "Check again",
   "16a8dea865f34121": "Destination project",

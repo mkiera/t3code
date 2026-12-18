@@ -16,6 +16,7 @@ import {
   SourceControlProviderKind,
   ThreadId,
 } from "@t3tools/contracts";
+import { INDEFINITE_SNOOZE_UNTIL, PR_ACTIVITY_SNOOZE_UNTIL } from "@t3tools/contracts/settings";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import { fakePullRequestProvider } from "@t3tools/source-control-testing/fakeSourceControlDriver";
 import * as DateTime from "effect/DateTime";
@@ -574,7 +575,15 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
           watching: on,
           link: { url: "https://github.com/pingdotgg/t3code/pull/12", source: "agent" },
         });
+      const snooze = (id: string) =>
+        orchestrator.dispatch({
+          type: "thread.snooze",
+          commandId: CommandId.make(id),
+          threadId,
+          snoozedUntil: PR_ACTIVITY_SNOOZE_UNTIL,
+        });
       yield* watch(true, "start");
+      yield* snooze("wait-for-review");
 
       let headSha = "ad70160aaa";
       const host = Layer.mergeAll(
@@ -636,7 +645,12 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
       yield* worker.drain();
       assert.deepEqual(yield* summaries, ["#12: checks passed"]);
 
+      const until = (yield* orchestrator.getThreadShell(threadId))?.snoozedUntil;
+      assert.equal(until && DateTime.formatIso(until), PR_ACTIVITY_SNOOZE_UNTIL);
+
       yield* watch(false, "stop");
+      assert.isNull((yield* orchestrator.getThreadShell(threadId))?.snoozedUntil);
+      assert.equal((yield* snooze("stale").pipe(Effect.flip))._tag, "OrchestratorDispatchError");
       yield* watch(true, "again");
       yield* restarted.sweep;
       yield* worker.drain();
@@ -1155,6 +1169,13 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
 
       const at = "2026-10-02T12:00:00.000Z";
       const detail = watchedPullRequestDetail({ projectId, number: key.number, at });
+      const manual = mode === "page failure";
+      yield* orchestrator.dispatch({
+        type: "thread.snooze",
+        commandId: CommandId.make(`pr-watch-wake-snooze-${mode}`),
+        threadId,
+        snoozedUntil: manual ? INDEFINITE_SNOOZE_UNTIL : PR_ACTIVITY_SNOOZE_UNTIL,
+      });
       const initialWatch = (yield* orchestrator.getThreadShell(threadId))?.pullRequests?.[0]?.watch;
       assert.isDefined(initialWatch);
       const remarkAt = (seconds: number) =>
@@ -1345,7 +1366,12 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
         assert.include(wake?.text ?? "", "Eleventh reply.");
         assert.include(wake?.text ?? "", "Twelfth reply.");
       }
-      const watch = (yield* orchestrator.getThreadShell(threadId))?.pullRequests?.[0]?.watch;
+      const shell = yield* orchestrator.getThreadShell(threadId);
+      assert.equal(
+        shell?.snoozedUntil ? DateTime.formatIso(shell.snoozedUntil) : null,
+        manual ? INDEFINITE_SNOOZE_UNTIL : null,
+      );
+      const watch = shell?.pullRequests?.[0]?.watch;
       assert.equal(watch?.remarksThrough, remark.createdAt);
       assert.deepEqual(watch?.remarkIds, [remark.id]);
       assert.deepEqual(

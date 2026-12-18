@@ -1186,6 +1186,8 @@ function ChatsContent() {
         providerInstance: resolveProviderInstance(thread),
         settlementSupported: settlementEnvironmentIds.has(environmentId),
         snoozeSupported: snoozeEnvironmentIds.has(environmentId),
+        prActivitySnoozeSupported:
+          listEnvironments.prActivitySnoozeEnvironmentIds.has(environmentId),
         snoozePresets: listEnvironments.snoozePresetsByEnvironmentId.get(environmentId),
         pinningSupported: listEnvironments.pinningEnvironmentIds.has(environmentId),
         autoSettleOptOutSupported:
@@ -1798,6 +1800,9 @@ function ChatsContent() {
           busy={deletingSelection}
           now={now}
           snoozePresetSettings={snoozePresetSettings}
+          prActivitySnoozeSupported={bulkPlan.snooze.every((thread) =>
+            listEnvironments.prActivitySnoozeEnvironmentIds.has(thread.environmentId),
+          )}
           onCancel={cancelSelection}
           onToggleSelectAll={toggleSelectAll}
           onSettle={handleBulkSettle}

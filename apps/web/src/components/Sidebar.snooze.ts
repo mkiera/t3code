@@ -5,9 +5,12 @@ import {
   pickSnoozePreset as pickSharedSnoozePreset,
   resolveSnoozePresets as resolveSharedSnoozePresets,
   snoozeWakeLabel,
+  watchesPullRequest,
+  withPrActivitySnooze,
   type SnoozePreset,
 } from "@t3tools/client-runtime/state/thread-settled";
 
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { MessageResolver } from "../i18n/messages";
 import { getFormattingLocale } from "../i18n/runtime";
 import { appAtomRegistry } from "../rpc/atomRegistry";
@@ -21,10 +24,21 @@ export { snoozeWakeLabel, type SnoozePreset };
 export function resolveSnoozePresets(
   now: Date,
   timestampFormat: TimestampFormat,
-  environmentId: EnvironmentId,
+  threads: readonly Pick<EnvironmentThreadShell, "environmentId" | "pullRequests">[],
   resolve: MessageResolver = mSource,
 ): ReadonlyArray<SnoozePreset> {
-  return resolveSharedSnoozePresets(now, snoozeOptions(timestampFormat, environmentId), resolve);
+  const presets = resolveSharedSnoozePresets(
+    now,
+    snoozeOptions(timestampFormat, threads[0]!.environmentId),
+    resolve,
+  );
+  const available = threads.every(
+    (thread) =>
+      watchesPullRequest(thread) &&
+      appAtomRegistry.get(serverEnvironment.configValueAtom(thread.environmentId))?.environment
+        .capabilities.threadSnoozeOnPrActivity === true,
+  );
+  return withPrActivitySnooze(presets, available, resolve);
 }
 
 /** A shown menu choice as picked; see the shared `pickSnoozePreset`. */

@@ -1,3 +1,4 @@
+import { PR_ACTIVITY_SNOOZE_UNTIL } from "@t3tools/contracts/settings";
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { FORK_UNAVAILABLE } from "@t3tools/client-runtime/state/composer-dispatch";
@@ -929,9 +930,11 @@ function ThreadDetailBody(
       key: "lifecycle",
       icon: settled && !lifecycleSnoozed ? "checkmark.circle" : "alarm",
       label: lifecycleSnoozed
-        ? wake === null
-          ? gt({ context: "thread state" })`Snoozed`
-          : gt`Snoozed, ${{ time: wake }} left`
+        ? snoozedUntil === PR_ACTIVITY_SNOOZE_UNTIL
+          ? gt`Snoozed until PR activity`
+          : wake === null
+            ? gt({ context: "thread state" })`Snoozed`
+            : gt`Snoozed, ${{ time: wake }} left`
         : settled
           ? gt({ context: "thread state" })`Settled`
           : gt`Woke from snooze`,

@@ -8177,6 +8177,7 @@
   "983f531acc51c3c2": "¿Por qué se me pregunta esto?",
   "2f74dfe54d8347e3": "El acceso completo omite las aprobaciones, pero una regla de preguntar en los ajustes del propio agente coincide con esta acción, así que sigue preguntando. Quita o restringe esa regla para dejar de ver estas solicitudes.",
   "ec72bcb7a2beb08b": "El acceso completo omite las aprobaciones, pero el agente sigue deteniéndose en algunas comprobaciones de seguridad propias que ningún ajuste puede omitir, como una eliminación cuya ruta no puede verificar. T3 Code no puede desactivarlas, así que revisa la solicitud y apruébala si es lo que esperas.",
+  "f26a3ccd8f087dc5": "Hasta que haya actividad en la PR",
   "1c7d050a23500052": [
     [
       "count",
@@ -8226,6 +8227,7 @@
   "b5943dd2cffc2eaa": "Esta noche",
   "504971142f6036b6": "La próxima semana",
   "cba52a6b34d8905d": "Indefinidamente",
+  "8e6af87ae3aeee82": "Actividad en la PR",
   "2f6c81d757321d23": "ahora",
   "8d962e28492f3fd6": [["minutes"], " min"],
   "410d2dafa1c24692": [["hours"], " h"],
@@ -12863,6 +12865,7 @@
   ],
   "4ae5ac137a95b084": "No se pudo actualizar el objetivo",
   "8464aaadfb90bbfd": "Detener el trabajo en segundo plano",
+  "9bb971121cb1ece6": "Pospuesto hasta que haya actividad en la PR",
   "21e816caa15266ba": "Pospuesto",
   "c92b6506debbe40f": ["Pospuesto, quedan ", ["time"]],
   "26eefc67379c4b39": "Resuelto",

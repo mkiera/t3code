@@ -501,16 +501,17 @@ function SnoozeMenuButton(props: {
   onOpenChange: (open: boolean) => void;
   onSnooze: (preset: Pick<SnoozePreset, "snoozedUntil">) => void;
   timestampFormat: TimestampFormat;
-  environmentId: EnvironmentId;
+  thread: SidebarThreadSummary;
   /** Set while the thread shows Woke: the button turns into the Woke alarm and the menu leads with Dismiss. */
   onDismissWoke: (() => void) | null;
 }) {
-  const { open, onOpenChange, onSnooze, timestampFormat, environmentId, onDismissWoke } = props;
+  const { open, onOpenChange, onSnooze, timestampFormat, thread, onDismissWoke } = props;
+  const { environmentId } = thread;
   const gt = useGT();
   const messages = useMessages();
   const presets = open
     ? // oxlint-disable-next-line react/purity -- Presets are resolved only while the menu is open, so each opening reads a fresh time.
-      resolveSnoozePresets(new Date(), timestampFormat, environmentId, messages)
+      resolveSnoozePresets(new Date(), timestampFormat, [thread], messages)
     : [];
   return (
     <Menu open={open} onOpenChange={onOpenChange}>
@@ -2129,7 +2130,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         onOpenChange={setSnoozeMenuOpen}
                         onSnooze={handleSnoozePreset}
                         timestampFormat={props.timestampFormat}
-                        environmentId={thread.environmentId}
+                        thread={thread}
                         onDismissWoke={handleDismissWoke}
                       />
                     ) : null}
@@ -2302,7 +2303,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         onOpenChange={setSnoozeMenuOpen}
                         onSnooze={handleSnoozePreset}
                         timestampFormat={props.timestampFormat}
-                        environmentId={thread.environmentId}
+                        thread={thread}
                         onDismissWoke={handleDismissWoke}
                       />
                     ) : null}

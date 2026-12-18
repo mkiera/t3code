@@ -1,3 +1,4 @@
+import { PR_ACTIVITY_SNOOZE_UNTIL } from "@t3tools/contracts/settings";
 import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
 
 import type {
@@ -1028,6 +1029,23 @@ function isLiveRun(run: OrchestrationV2Run): boolean {
 
 function hasLiveRun(projection: Pick<OrchestrationV2ThreadProjection, "runs">): boolean {
   return projection.runs.some(isLiveRun);
+}
+
+function snoozedForPrActivity(thread: Pick<OrchestrationV2AppThread, "snoozedUntil">) {
+  return (
+    thread.snoozedUntil != null &&
+    DateTime.formatIso(thread.snoozedUntil) === PR_ACTIVITY_SNOOZE_UNTIL
+  );
+}
+
+function wakeThread(thread: OrchestrationV2AppThread, now: DateTime.Utc) {
+  return {
+    ...thread,
+    snoozedUntil: null,
+    snoozedAt: null,
+    lastSnoozeWakeAt: now,
+    updatedAt: now,
+  };
 }
 
 function withPullRequestWatch(
@@ -4935,6 +4953,40 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             "The pull request watch ended, its thread settled or a push replaced its head while it was read.",
         });
       }
+      if (snoozedForPrActivity(thread)) {
+        const feedback =
+          !outdated[0] &&
+          entries.some(({ entry }) => {
+            const report = entry.watch ?? entry.endedWatch;
+            return (
+              entry.includesRemarks === true &&
+              report !== undefined &&
+              (thread.snoozedAt == null ||
+                Date.parse(report.remarksThrough) >= DateTime.toEpochMillis(thread.snoozedAt))
+            );
+          });
+        const stillWatching = threadPullRequestsOf(thread).some(
+          (link) =>
+            link.watch !== undefined &&
+            !entries.some(
+              ({ entry, key }) => entry.watch === null && threadPullRequestKeysEqual(link, key),
+            ),
+        );
+        if (feedback || !stillWatching) {
+          // Emit before the link deltas so the full thread payload cannot overwrite their watermarks.
+          const now = yield* DateTime.now;
+          yield* emit(
+            events,
+            command,
+          )({
+            type: "thread.unsnoozed",
+            threadId: thread.id,
+            providerInstanceId: thread.providerInstanceId,
+            occurredAt: now,
+            payload: wakeThread(thread, now),
+          });
+        }
+      }
       for (const { entry } of entries) {
         const { includesRemarks: _, ...mutation } = entry;
         yield* dispatchThreadMutation(mutation, events, effects);
@@ -5748,6 +5800,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           cause: `Thread ${command.threadId} snooze wake time ${command.snoozedUntil} is not in the future.`,
         });
       }
+      if (
+        DateTime.formatIso(parsedSnoozedUntil.value) === PR_ACTIVITY_SNOOZE_UNTIL &&
+        !threadPullRequestsOf(thread).some((link) => link.watch !== undefined)
+      ) {
+        return yield* new OrchestratorDispatchError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: "Snoozing until PR activity requires a watched pull request.",
+        });
+      }
       const blocker = yield* snoozeBlocker(command, projection);
       if (blocker !== null) {
         return yield* new OrchestratorDispatchError({
@@ -5780,6 +5842,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       // As the client shows it: a wait marked for the user after the snooze wakes the member.
       const asleep = (member: (typeof members)[number]) =>
         isSnoozed(member, nowMs) &&
+        !snoozedForPrActivity(member) &&
         !(member.pendingBackgroundTasks ?? []).some(
           (task) =>
             task.needsUserAction === true &&
@@ -5894,14 +5957,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           };
         }
         case "thread.unsnooze": {
-          const alreadyAwake = thread.snoozedUntil == null;
-          return {
-            ...thread,
-            snoozedUntil: null,
-            snoozedAt: null,
-            lastSnoozeWakeAt: alreadyAwake ? thread.lastSnoozeWakeAt : now,
-            updatedAt: alreadyAwake ? thread.updatedAt : now,
-          };
+          return thread.snoozedUntil == null
+            ? { ...thread, snoozedUntil: null, snoozedAt: null }
+            : wakeThread(thread, now);
         }
         case "thread.auto-settle.set": {
           const unchanged = command.enabled === (thread.autoSettleDisabledAt == null);
@@ -6557,7 +6615,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       threadId: command.threadId,
       providerInstanceId: updatedThread.providerInstanceId,
       occurredAt: now,
-      payload: updatedThread,
+      payload:
+        snoozedForPrActivity(updatedThread) &&
+        !updatedThread.pullRequests?.some((link) => link.watch !== undefined)
+          ? wakeThread(updatedThread, now)
+          : updatedThread,
     });
     // Archiving ends the guest share, so its waiting files go too.
     yield* releaseGuestAttachments(command, thread.guestShare, updatedThread.guestShare, effects);
@@ -15556,7 +15618,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         providerInstanceId: thread.providerInstanceId,
         occurredAt: input.now,
         payload: {
-          ...thread,
+          ...(snoozedForPrActivity(thread) ? wakeThread(thread, input.now) : thread),
           pullRequests: pullRequests.map((link) =>
             link.watch === undefined
               ? link
